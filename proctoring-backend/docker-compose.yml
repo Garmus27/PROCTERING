@@ -1,0 +1,104 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    container_name: proctoring_api
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://proctor:proctor123@postgres:5432/proctoring_db
+      - REDIS_URL=redis://redis:6379/0
+      - MINIO_ENDPOINT=minio:9000
+      - MINIO_ACCESS_KEY=minioadmin
+      - MINIO_SECRET_KEY=minioadmin123
+      - MINIO_BUCKET=proctoring-evidence
+      - SECRET_KEY=supersecretkey_change_in_production_32chars
+      - ALGORITHM=HS256
+      - ACCESS_TOKEN_EXPIRE_MINUTES=60
+      - FACE_SIMILARITY_THRESHOLD=0.45
+      - YOLO_MODEL_PATH=/app/models/yolov8n.pt
+    volumes:
+      - ./app:/app/app
+      - model_cache:/app/models
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - proctoring_net
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: proctoring_postgres
+    environment:
+      POSTGRES_USER: proctor
+      POSTGRES_PASSWORD: proctor123
+      POSTGRES_DB: proctoring_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U proctor -d proctoring_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - proctoring_net
+
+  redis:
+    image: redis:7-alpine
+    container_name: proctoring_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    networks:
+      - proctoring_net
+
+  minio:
+    image: minio/minio:latest
+    container_name: proctoring_minio
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin123
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio_data:/data
+    networks:
+      - proctoring_net
+
+  nginx:
+    image: nginx:alpine
+    container_name: proctoring_nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - api
+    networks:
+      - proctoring_net
+
+volumes:
+  postgres_data:
+  redis_data:
+  minio_data:
+  model_cache:
+
+networks:
+  proctoring_net:
+    driver: bridge
