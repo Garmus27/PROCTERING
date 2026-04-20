@@ -8,7 +8,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from app.core.config import get_settings
 from app.core.database import create_tables
 from app.core.redis_client import get_redis, close_redis
-from app.routers import auth_router, session_router, proctoring_router, ws_router
+from app.routers import auth_router, session_router, proctoring_router, ws_router, admin_router
 
 settings = get_settings()
 
@@ -101,6 +101,7 @@ app.include_router(auth_router.router, prefix=PREFIX)
 app.include_router(session_router.router, prefix=PREFIX)
 app.include_router(proctoring_router.router, prefix=PREFIX)
 app.include_router(ws_router.router, prefix=PREFIX)
+app.include_router(admin_router.router, prefix=PREFIX)
 
 
 # ─── Health check ───

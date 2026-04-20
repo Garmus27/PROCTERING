@@ -35,6 +35,7 @@ async def seed():
             biometric_consent=True,
             biometric_consent_at=datetime.now(timezone.utc),
             is_active=True,
+            is_admin=True,
         )
         db.add(admin)
 

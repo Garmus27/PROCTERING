@@ -1,0 +1,13 @@
+export type EventType =
+  | 'TAB_CHANGE'
+  | 'WINDOW_RESIZE'
+  | 'COPY_PASTE_USED'
+  | 'FULLSCREEN_EXIT'
+  | 'SCREEN_SHARE_DISABLED'
+  | 'PHONE_DETECTED'
+  | 'SECOND_FACE_DETECTED'
+  | 'FACE_ABSENT'
+  | 'MULTIPLE_FACES'
+  | 'UNKNOWN_PERSON'
+
+export type Severity = 'HIGH' | 'MEDIUM' | 'LOW' | 'INFO'

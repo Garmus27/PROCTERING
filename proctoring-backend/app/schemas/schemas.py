@@ -35,6 +35,7 @@ class StudentOut(BaseModel):
     email: str
     full_name: str
     biometric_consent: bool
+    is_admin: bool = False
     reference_photo_url: Optional[str] = None
 
     model_config = {"from_attributes": True}
@@ -126,6 +127,79 @@ class ProctoringLogOut(BaseModel):
     occurred_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+# ─────────────────────── ADMIN ───────────────────────
+
+class ExamOut(BaseModel):
+    id: int
+    title: str
+    description: Optional[str] = None
+    duration_minutes: int
+    available_from: Optional[datetime] = None
+    available_until: Optional[datetime] = None
+    rigor_level: str
+    require_face_detection: bool
+    require_screen_share: bool
+    block_on_phone_detection: bool
+    block_on_second_face: bool
+    is_active: bool
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class ExamCreate(BaseModel):
+    title: str
+    description: Optional[str] = None
+    duration_minutes: int = 60
+    available_from: Optional[datetime] = None
+    available_until: Optional[datetime] = None
+    rigor_level: str = "high"
+    require_face_detection: bool = True
+    require_screen_share: bool = True
+    block_on_phone_detection: bool = True
+    block_on_second_face: bool = True
+
+
+class ExamUpdate(BaseModel):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    duration_minutes: Optional[int] = None
+    available_from: Optional[datetime] = None
+    available_until: Optional[datetime] = None
+    rigor_level: Optional[str] = None
+    require_face_detection: Optional[bool] = None
+    require_screen_share: Optional[bool] = None
+    block_on_phone_detection: Optional[bool] = None
+    block_on_second_face: Optional[bool] = None
+    is_active: Optional[bool] = None
+
+
+class SessionListItem(BaseModel):
+    """Item liviano para listado paginado de sesiones (vista admin)."""
+    id: int
+    student_id: int
+    student_name: str
+    student_email: str
+    exam_id: int
+    exam_title: str
+    status: SessionStatus
+    confidence_score: int
+    identity_verified: bool
+    start_time: Optional[datetime] = None
+    end_time: Optional[datetime] = None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+class PaginatedSessions(BaseModel):
+    items: list[SessionListItem]
+    total: int
+    page: int
+    page_size: int
+    pages: int
 
 
 # ─────────────────────── WEBSOCKET ───────────────────────

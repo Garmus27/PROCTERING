@@ -57,3 +57,15 @@ async def get_current_student(
     if not student:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Alumno no encontrado")
     return student
+
+
+async def get_current_admin(
+    current: "Student" = Depends(get_current_student),
+):
+    """Dependency que verifica que el usuario autenticado sea administrador."""
+    if not current.is_admin:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Se requieren permisos de administrador",
+        )
+    return current

@@ -1,0 +1,38 @@
+schema: spec-driven
+
+context: |
+  Project: PROCTERING — sistema de supervisión de exámenes universitarios
+  Backend: FastAPI + Python 3.11, PostgreSQL 16, Redis 7, MinIO, DeepFace/Facenet512, YOLOv8
+  Frontend (planned): React 18 + Vite + TypeScript
+  Architecture: Screaming Architecture (feature-based), container-presentational pattern
+  Testing: pytest (backend), Vitest + Testing Library (frontend planned)
+  Auth: JWT Bearer en memoria (Zustand), OAuth2PasswordRequestForm
+  Persistence: openspec
+
+rules:
+  proposal:
+    - Incluir plan de rollback para cambios riesgosos
+    - Identificar módulos afectados en backend y frontend
+    - Clasificar brechas de backend como extensiones requeridas
+  specs:
+    - Usar formato GIVEN/WHEN/THEN para escenarios
+    - Usar palabras clave RFC 2119 (MUST, SHALL, SHOULD, MAY)
+    - Referenciar HU-XXX y RF-XX del documento de requisitos
+  design:
+    - Incluir decisiones de arquitectura con alternativas y rationale
+    - Documentar flujos de datos con diagramas ASCII
+    - Especificar contratos de API (endpoint, método, payload, respuesta)
+  tasks:
+    - Agrupar por fase (Fundación, Implementación, Integración, Tests)
+    - Numeración jerárquica (1.1, 1.2, etc.)
+    - Cada tarea debe referenciar el archivo exacto a crear/modificar
+    - Tareas suficientemente pequeñas para completarse en una sesión
+  apply:
+    - Seguir patrones existentes del backend (async, Depends, schemas)
+    - Para frontend: aplicar Screaming Architecture, hooks por dominio
+    - JWT en memoria, NUNCA localStorage
+  verify:
+    - Correr pytest antes y después de extensiones al backend
+    - Verificar flujo completo alumno + admin en el frontend
+  archive:
+    - Advertir antes de mergear deltas destructivos
